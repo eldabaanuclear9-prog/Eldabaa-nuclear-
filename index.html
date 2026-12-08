@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EL DABAA STUDENTS HUB | منصة طلاب مدرسة الضبعة النووية</title>
+  <meta name="description" content="المكتبة الرقمية المركزية لطلاب المدرسة الفنية المتقدمة لتكنولوجيا الطاقة النووية بالضبعة - كتب، مذكرات، محاضرات، وامتحانات PDF لجميع الصفوف من الأول إلى الخامس." />
+  <meta name="keywords" content="مدرسة الضبعة النووية, EL DABAA STUDENTS HUB, الطاقة النووية, ملفات PDF الضبعة, مذكرات الضبعة النووية, امتحانات الضبعة النووية, اللغة الروسية" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="EL DABAA STUDENTS HUB | منصة طلاب مدرسة الضبعة النووية" />
+  <meta property="og:description" content="تصفح وحمّل الكتب الدراسية والمذكرات والمحاضرات والامتحانات بصيغة PDF لطلاب مدرسة الضبعة النووية." />
+  <meta property="og:type" content="website" />
+  
+  <!-- الخطوط العربية: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  
+  <!-- أيقونات FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- مكتبة Supabase الرسمية -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- مكتبة QRCode.js لتوليد رمز QR الحقيقي -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- ملف التصميم الأساسي -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- الخلفية النووية التفاعلية -->
+  <div class="nuclear-bg">
+    <div class="grid-overlay"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+  </div>
+
+  <!-- شريط التنبيهات والإعلانات العاجلة للطلاب -->
+  <div id="announcements-bar" class="announcements-bar hidden">
+    <div class="container announcements-inner">
+      <div class="announcement-badge">
+        <i class="fa-solid fa-radiation fa-spin-pulse"></i>
+        <span>تنبيه هام</span>
+      </div>
+      <div id="announcement-ticker" class="announcement-ticker"></div>
+    </div>
+  </div>
+
+  <!-- شريط التنقل العلوي (Navbar) -->
+  <header class="navbar">
+    <div class="container navbar-content">
+      <!-- الشعار والهوية -->
+      <a href="#" class="brand-logo" onclick="switchView('home'); return false;">
+        <div class="atom-icon-wrapper">
+          <svg class="atom-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="8" fill="#00f5d4" />
+            <ellipse cx="50" cy="50" rx="42" ry="16" stroke="#00a8ff" stroke-width="3" transform="rotate(0 50 50)" />
+            <ellipse cx="50" cy="50" rx="42" ry="16" stroke="#00f5d4" stroke-width="3" transform="rotate(60 50 50)" />
+            <ellipse cx="50" cy="50" rx="42" ry="16" stroke="#0066ff" stroke-width="3" transform="rotate(120 50 50)" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">EL DABAA STUDENTS HUB</span>
+          <span class="brand-subtitle">منصة طلاب مدرسة الضبعة النووية</span>
+        </div>
+      </a>
+
+      <!-- روابط التنقل -->
+      <nav class="nav-links" id="nav-links">
+        <button class="nav-btn active" data-view="home" onclick="switchView('home')">
+          <i class="fa-solid fa-house-laptop"></i> الرئيسية
+        </button>
+        <button class="nav-btn" data-view="library" onclick="switchView('library')">
+          <i class="fa-solid fa-layer-group"></i> مكتبة الملفات
+        </button>
+        <button class="nav-btn" data-view="about" onclick="switchView('about')">
+          <i class="fa-solid fa-circle-info"></i> عن المنصة
+        </button>
+        <button class="nav-btn admin-nav-btn" data-view="admin" onclick="handleAdminNavClick()">
+          <i class="fa-solid fa-user-shield"></i> <span id="admin-nav-label">لوحة المسؤول</span>
+        </button>
+      </nav>
+
+      <!-- حالة الاتصال وزر القائمة للموبايل -->
+      <div class="nav-actions">
+        <div id="db-status-badge" class="db-status-badge" title="حالة قاعدة البيانات" onclick="openCloudConfigModal()">
+          <span class="status-dot"></span>
+          <span id="db-status-text">جاري الفحص...</span>
+        </div>
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="القائمة">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="main-wrapper">
+
+    <!-- ==================== 1. الصفحة الرئيسية (HOME VIEW) ==================== -->
+    <section id="view-home" class="view-section active">
+      
+      <!-- قسم الواجهة الترحيبية (Hero Section) -->
+      <div class="hero-section">
+        <div class="container hero-grid">
+          <div class="hero-text-box">
+            <div class="nuclear-pill">
+              <i class="fa-solid fa-atom"></i>
+              <span>المدرسة الفنية المتقدمة لتكنولوجيا الطاقة النووية بالضبعة</span>
+            </div>
+            <h1 class="hero-title">
+              مرحبًا بك في منصة طلاب <span class="gradient-text">مدرسة الضبعة النووية</span>
+            </h1>
+            <p class="hero-description">
+              المكتبة الرقمية المركزية لجميع الكتب الدراسية، المذكرات، المحاضرات الهندسية، المراجعات، والامتحانات السابقة بصيغة PDF لجميع الصفوف من الأول إلى الخامس.
+            </p>
+
+            <!-- شريط البحث السريع -->
+            <div class="hero-search-box">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input 
+                type="text" 
+                id="hero-search-input" 
+                placeholder="ابحث باسم الملف، المادة، أو الصف الدراسي (مثال: فيزياء نووية، الصف الثالث)..." 
+                autocomplete="off"
+              />
+              <button class="btn btn-primary" onclick="triggerHeroSearch()">
+                بحث سريع <i class="fa-solid fa-arrow-left"></i>
+              </button>
+            </div>
+
+            <!-- إحصائيات المنصة الحية -->
+            <div class="stats-bar">
+              <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-file-pdf"></i></div>
+                <div class="stat-info">
+                  <span class="stat-number" id="stat-total-files">0</span>
+                  <span class="stat-label">ملف PDF متاح</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-book-open-reader"></i></div>
+                <div class="stat-info">
+                  <span class="stat-number" id="stat-total-subjects">0</span>
+                  <span class="stat-label">مادة تخصصية وعامة</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-cloud-arrow-down"></i></div>
+                <div class="stat-info">
+                  <span class="stat-number" id="stat-total-downloads">0</span>
+                  <span class="stat-label">إجمالي التحميلات</span>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                <div class="stat-info">
+                  <span class="stat-number">5</span>
+                  <span class="stat-label">صفوف دراسية</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- المجسم النووي الهولوغرامي -->
+          <div class="hero-visual">
+            <div class="reactor-core">
+              <div class="reactor-ring ring-1"></div>
+              <div class="reactor-ring ring-2"></div>
+              <div class="reactor-ring ring-3"></div>
+              <div class="reactor-center">
+                <i class="fa-solid fa-atom"></i>
+                <span>EL DABAA</span>
+                <small>NUCLEAR HUB</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- قسم بطاقات الصفوف الدراسية (من الصف الأول إلى الخامس) -->
+      <div class="section-block container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title"><i class="fa-solid fa-layer-group"></i> الصفوف الدراسية</h2>
+            <p class="section-subtitle">اختر صفك الدراسي للوصول الفوري إلى جميع المواد والمذكرات الخاصة بك</p>
+          </div>
+        </div>
+        <div class="grades-grid" id="home-grades-grid">
+          <!-- يتم توليدها ديناميكيًا عبر JavaScript -->
+        </div>
+      </div>
+
+      <!-- قسم أقسام المواد الدراسية -->
+      <div class="section-block container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title"><i class="fa-solid fa-microchip"></i> أقسام المواد الدراسية</h2>
+            <p class="section-subtitle">تصفح الملفات حسب المادة العلمية أو التخصص الفني النووي</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="switchView('library')">
+            عرض كافة المواد <i class="fa-solid fa-angle-left"></i>
+          </button>
+        </div>
+        <div class="subjects-grid" id="home-subjects-grid">
+          <!-- يتم توليدها ديناميكيًا -->
+        </div>
+      </div>
+
+      <!-- قسم الملفات المميزة والهامة -->
+      <div class="section-block container" id="featured-section-wrapper">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title"><i class="fa-solid fa-star text-cyan"></i> ملفات مميزة وهامة</h2>
+            <p class="section-subtitle">ملفات ومراجعات أوصت بها إدارة المنصة للطلاب</p>
+          </div>
+        </div>
+        <div class="files-grid" id="home-featured-files"></div>
+      </div>
+
+      <!-- قسم أحدث الملفات المضافة -->
+      <div class="section-block container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> أحدث الملفات المضافة</h2>
+            <p class="section-subtitle">آخر المذكرات والكتب والامتحانات التي تم رفعها حديثًا</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="switchView('library')">
+            المكتبة الكاملة <i class="fa-solid fa-angle-left"></i>
+          </button>
+        </div>
+        <div class="files-grid" id="home-latest-files"></div>
+      </div>
+
+      <!-- قسم الملفات الأكثر تحميلًا -->
+      <div class="section-block container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title"><i class="fa-solid fa-fire-flame-curved"></i> الملفات الأكثر تحميلًا</h2>
+            <p class="section-subtitle">الملفات الأعلى طلبًا وتحميلًا بين طلاب مدرسة الضبعة</p>
+          </div>
+        </div>
+        <div class="files-grid" id="home-popular-files"></div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 2. مكتبة الملفات والبحث المتقدم (LIBRARY VIEW) ==================== -->
+    <section id="view-library" class="view-section">
+      <div class="container section-block">
+        <!-- شريط سهم الرجوع للصفحة السابقة -->
+        <div class="back-nav-bar">
+          <button type="button" class="back-btn" onclick="goBackView()">
+            <i class="fa-solid fa-arrow-right"></i>
+            <span>رجوع</span>
+          </button>
+          <span class="breadcrumb-current">مكتبة الملفات المركزية</span>
+        </div>
+
+        <div class="library-header-card">
+          <div>
+            <h1 class="page-title"><i class="fa-solid fa-book-bookmark"></i> مكتبة الملفات المركزية</h1>
+            <p class="page-subtitle">ابحث وفلتر الملفات حسب الصف الدراسي، المادة، أو نوع الملف مع إمكانية المعاينة المباشرة والتحميل</p>
+          </div>
+          <button class="btn btn-outline" onclick="resetLibraryFilters()">
+            <i class="fa-solid fa-rotate-right"></i> إعادة ضبط الفلاتر
+          </button>
+        </div>
+
+        <!-- لوحة الفلترة والبحث الذكي -->
+        <div class="filter-panel">
+          <div class="filter-group search-filter-group">
+            <label for="library-search"><i class="fa-solid fa-magnifying-glass"></i> البحث في المكتبة</label>
+            <input 
+              type="text" 
+              id="library-search" 
+              placeholder="اكتب اسم الملف أو الوصف أو المادة..." 
+              oninput="renderLibraryFiles()"
+            />
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-grade"><i class="fa-solid fa-graduation-cap"></i> الصف الدراسي</label>
+            <select id="filter-grade" onchange="renderLibraryFiles()">
+              <option value="all">جميع الصفوف (الأول - الخامس)</option>
+              <option value="الصف الأول">الصف الأول</option>
+              <option value="الصف الثاني">الصف الثاني</option>
+              <option value="الصف الثالث">الصف الثالث</option>
+              <option value="الصف الرابع">الصف الرابع</option>
+              <option value="الصف الخامس">الصف الخامس</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-subject"><i class="fa-solid fa-atom"></i> المادة الدراسية</label>
+            <select id="filter-subject" onchange="renderLibraryFiles()">
+              <option value="all">جميع المواد الدراسية</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-type"><i class="fa-solid fa-folder-tree"></i> نوع الملف</label>
+            <select id="filter-type" onchange="renderLibraryFiles()">
+              <option value="all">جميع الأنواع</option>
+              <option value="كتب">كتب دراسية</option>
+              <option value="مذكرات">مذكرات</option>
+              <option value="ملخصات">ملخصات</option>
+              <option value="محاضرات">محاضرات</option>
+              <option value="امتحانات">امتحانات سابقة</option>
+              <option value="مراجعات">مراجعات نهائية</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-sort"><i class="fa-solid fa-arrow-down-wide-short"></i> الترتيب حسب</label>
+            <select id="filter-sort" onchange="renderLibraryFiles()">
+              <option value="newest">الأحدث إضافة</option>
+              <option value="popular">الأكثر تحميلًا</option>
+              <option value="featured">الملفات المميزة أولًا</option>
+              <option value="alphabetical">الترتيب الأبجدي</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- شريط أزرار الصفوف السريع داخل المكتبة -->
+        <div class="quick-grade-pills" id="library-grade-pills">
+          <button class="grade-pill active" data-grade="all" onclick="setGradeFilter('all')">الكل</button>
+          <button class="grade-pill" data-grade="الصف الأول" onclick="setGradeFilter('الصف الأول')">الصف الأول</button>
+          <button class="grade-pill" data-grade="الصف الثاني" onclick="setGradeFilter('الصف الثاني')">الصف الثاني</button>
+          <button class="grade-pill" data-grade="الصف الثالث" onclick="setGradeFilter('الصف الثالث')">الصف الثالث</button>
+          <button class="grade-pill" data-grade="الصف الرابع" onclick="setGradeFilter('الصف الرابع')">الصف الرابع</button>
+          <button class="grade-pill" data-grade="الصف الخامس" onclick="setGradeFilter('الصف الخامس')">الصف الخامس</button>
+        </div>
+
+        <!-- عداد نتائج البحث -->
+        <div class="results-meta">
+          <span id="library-results-count">جاري تحميل الملفات...</span>
+        </div>
+
+        <!-- شبكة عرض الملفات -->
+        <div class="files-grid" id="library-files-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. صفحة عن المنصة والتواصل (ABOUT VIEW) ==================== -->
+    <section id="view-about" class="view-section">
+      <div class="container section-block">
+        <!-- شريط سهم الرجوع للصفحة السابقة -->
+        <div class="back-nav-bar">
+          <button type="button" class="back-btn" onclick="goBackView()">
+            <i class="fa-solid fa-arrow-right"></i>
+            <span>رجوع</span>
+          </button>
+          <span class="breadcrumb-current">عن المنصة والتواصل</span>
+        </div>
+
+        <div class="about-grid">
+          <div class="glass-card about-card">
+            <div class="nuclear-pill">
+              <i class="fa-solid fa-radiation"></i>
+              <span>رؤية المنصة التعليمية</span>
+            </div>
+            <h2>عن منصة EL DABAA STUDENTS HUB</h2>
+            <p>
+              تم تطوير هذه المنصة لتكون المرجع الرقمي الموحد لطلاب <strong>المدرسة الفنية المتقدمة لتكنولوجيا الطاقة النووية بالضبعة</strong>، بهدف توفير بيئة تعليمية عصرية تتيح الوصول الفوري إلى المقررات الدراسية، المذكرات الهندسية، التدريبات العملية، والامتحانات السابقة دون عناء البحث.
+            </p>
+            <div class="about-features">
+              <div class="feature-item">
+                <i class="fa-solid fa-bolt text-cyan"></i>
+                <div>
+                  <h4>وصول فوري بدون تعقيد</h4>
+                  <p>تصفح وحمّل أي ملف PDF مباشرة عبر الهاتف أو الكمبيوتر أو بمسح رمز QR دون الحاجة لإنشاء حساب طالب.</p>
+                </div>
+              </div>
+              <div class="feature-item">
+                <i class="fa-solid fa-layer-group text-cyan"></i>
+                <div>
+                  <h4>تصنيف هرمي دقيق</h4>
+                  <p>تنظيم كامل لجميع الصفوف الخمسة، المواد الثقافية والتخصصية النووية، واللغة الروسية.</p>
+                </div>
+              </div>
+              <div class="feature-item">
+                <i class="fa-solid fa-eye text-cyan"></i>
+                <div>
+                  <h4>معاينة تفاعلية داخل الموقع</h4>
+                  <p>قارئ PDF مدمج يتيح قراءة المذكرات والامتحانات مباشرة قبل تحميلها على جهازك.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- نموذج التواصل مع إدارة المنصة -->
+          <div class="glass-card contact-card">
+            <h3><i class="fa-solid fa-paper-plane"></i> تواصل مع إدارة المنصة</h3>
+            <p class="text-muted">هل لديك اقتراح أو ترغب في إرسال ملخص أو مذكرة لإضافتها للمنصة؟ راسلنا هنا:</p>
+            <form id="contact-form" onsubmit="handleContactSubmit(event)">
+              <div class="form-group">
+                <label>اسم الطالب</label>
+                <input type="text" id="contact-name" required placeholder="أدخل اسمك الثلاثي..." />
+              </div>
+              <div class="form-group">
+                <label>الصف الدراسي</label>
+                <select id="contact-grade" required>
+                  <option value="الصف الأول">الصف الأول</option>
+                  <option value="الصف الثاني">الصف الثاني</option>
+                  <option value="الصف الثالث">الصف الثالث</option>
+                  <option value="الصف الرابع">الصف الرابع</option>
+                  <option value="الصف الخامس">الصف الخامس</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>رسالتك أو طلبك</label>
+                <textarea id="contact-message" rows="4" required placeholder="اكتب اسم المذكرة المطلوبة أو ملاحظتك للإدارة..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">
+                <i class="fa-solid fa-paper-plane"></i> إرسال الرسالة للإدارة
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. صفحة تسجيل دخول المسؤول (ADMIN LOGIN VIEW) ==================== -->
+    <section id="view-admin-login" class="view-section">
+      <div class="container section-block login-wrapper">
+        <div style="width: 100%; max-width: 460px;">
+          <!-- شريط سهم الرجوع للصفحة السابقة -->
+          <div class="back-nav-bar">
+            <button type="button" class="back-btn" onclick="goBackView()">
+              <i class="fa-solid fa-arrow-right"></i>
+              <span>رجوع</span>
+            </button>
+            <span class="breadcrumb-current">تسجيل دخول المسؤول</span>
+          </div>
+
+          <div class="glass-card login-card">
+            <div class="login-header">
+              <div class="login-icon">
+                <i class="fa-solid fa-user-shield"></i>
+              </div>
+              <h2>بوابة المسؤول (Admin Portal)</h2>
+              <p id="login-mode-subtitle">تسجيل الدخول الآمن لإدارة الملفات والمواد الدراسية</p>
+            </div>
+
+            <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+              <div class="form-group">
+                <label for="admin-email"><i class="fa-solid fa-envelope"></i> البريد الإلكتروني للمسؤول</label>
+                <input type="email" id="admin-email" required placeholder="admin@eldabaa.edu.eg" autocomplete="username" />
+              </div>
+              <div class="form-group">
+                <label for="admin-password"><i class="fa-solid fa-lock"></i> كلمة المرور</label>
+                <div class="password-input-wrapper">
+                  <input type="password" id="admin-password" required placeholder="••••••••" autocomplete="current-password" />
+                  <button type="button" class="toggle-pwd-btn" onclick="togglePasswordVisibility('admin-password')">
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div id="login-error-box" class="alert-box alert-error hidden"></div>
+              <div id="first-time-setup-hint" class="alert-box alert-info hidden"></div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">
+                <i class="fa-solid fa-right-to-bracket"></i> دخول إلى لوحة التحكم
+              </button>
+            </form>
+
+            <div class="login-footer">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openCloudConfigModal()">
+                <i class="fa-solid fa-database"></i> إعدادات ربط قاعدة بيانات Supabase
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. لوحة تحكم المسؤول الكاملة (ADMIN DASHBOARD VIEW) ==================== -->
+    <section id="view-admin-dashboard" class="view-section">
+      <div class="container section-block">
+        <!-- شريط سهم الرجوع للصفحة السابقة -->
+        <div class="back-nav-bar">
+          <button type="button" class="back-btn" onclick="goBackView()">
+            <i class="fa-solid fa-arrow-right"></i>
+            <span>رجوع</span>
+          </button>
+          <span class="breadcrumb-current">لوحة تحكم المسؤول</span>
+        </div>
+
+        <!-- رأس لوحة التحكم -->
+        <div class="admin-header-card">
+          <div class="admin-title-box">
+            <span class="admin-badge"><i class="fa-solid fa-shield-halved"></i> صلاحيات المسؤول الكاملة</span>
+            <h1>لوحة تحكم EL DABAA HUB</h1>
+            <p id="admin-welcome-email">إدارة الملفات، المواد، الإعلانات، ورمز QR</p>
+          </div>
+          <div class="admin-header-actions">
+            <button class="btn btn-outline btn-sm" onclick="openCloudConfigModal()">
+              <i class="fa-solid fa-cloud"></i> إعدادات السحابة
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="handleAdminLogout()">
+              <i class="fa-solid fa-power-off"></i> تسجيل الخروج
+            </button>
+          </div>
+        </div>
+
+        <!-- تبويبات لوحة التحكم -->
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-tab="tab-upload" onclick="switchAdminTab('tab-upload')">
+            <i class="fa-solid fa-cloud-arrow-up"></i> رفع وتعديل ملف
+          </button>
+          <button class="admin-tab" data-tab="tab-manage-files" onclick="switchAdminTab('tab-manage-files')">
+            <i class="fa-solid fa-folder-open"></i> إدارة الملفات (<span id="admin-files-count">0</span>)
+          </button>
+          <button class="admin-tab" data-tab="tab-subjects" onclick="switchAdminTab('tab-subjects')">
+            <i class="fa-solid fa-book"></i> إدارة المواد والأقسام
+          </button>
+          <button class="admin-tab" data-tab="tab-announcements" onclick="switchAdminTab('tab-announcements')">
+            <i class="fa-solid fa-bullhorn"></i> الإعلانات والرسائل
+          </button>
+          <button class="admin-tab" data-tab="tab-qrcode" onclick="switchAdminTab('tab-qrcode')">
+            <i class="fa-solid fa-qrcode"></i> QR Code المنصة
+          </button>
+        </div>
+
+        <!-- تبويب 1: رفع أو تعديل ملف PDF -->
+        <div id="tab-upload" class="admin-tab-content active">
+          <div class="glass-card">
+            <div class="card-header-flex">
+              <h3 id="upload-form-title"><i class="fa-solid fa-file-circle-plus"></i> رفع ملف PDF جديد للمنصة</h3>
+              <button type="button" id="cancel-edit-btn" class="btn btn-outline btn-sm hidden" onclick="resetUploadForm()">
+                <i class="fa-solid fa-xmark"></i> إلغاء التعديل
+              </button>
+            </div>
+
+            <form id="admin-file-form" onsubmit="handleFileFormSubmit(event)">
+              <input type="hidden" id="edit-file-id" value="" />
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="file-title">عنوان الملف *</label>
+                  <input type="text" id="file-title" required placeholder="مثال: مذكرة الفيزياء النووية - الباب الأول" />
+                </div>
+
+                <div class="form-group">
+                  <label for="file-grade">الصف الدراسي *</label>
+                  <select id="file-grade" required>
+                    <option value="الصف الأول">الصف الأول</option>
+                    <option value="الصف الثاني">الصف الثاني</option>
+                    <option value="الصف الثالث">الصف الثالث</option>
+                    <option value="الصف الرابع">الصف الرابع</option>
+                    <option value="الصف الخامس">الصف الخامس</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="file-subject">المادة الدراسية *</label>
+                  <select id="file-subject" required></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="file-type">نوع / قسم الملف *</label>
+                  <select id="file-type" required>
+                    <option value="كتب">كتب دراسية</option>
+                    <option value="مذكرات">مذكرات</option>
+                    <option value="ملخصات">ملخصات</option>
+                    <option value="محاضرات">محاضرات</option>
+                    <option value="امتحانات">امتحانات سابقة</option>
+                    <option value="مراجعات">مراجعات نهائية</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="file-description">وصف الملف ومحتواه</label>
+                <textarea id="file-description" rows="3" placeholder="اكتب وصفًا مختصرًا يساعد الطالب على معرفة محتوى الملف..."></textarea>
+              </div>
+
+              <div class="form-grid-2">
+                <!-- منطقة رفع ملف PDF من الهاتف أو الكمبيوتر -->
+                <div class="form-group">
+                  <label>ملف PDF (من الهاتف أو الكمبيوتر) <span id="pdf-req-star">*</span></label>
+                  <div class="file-drop-zone" id="pdf-drop-zone" onclick="document.getElementById('pdf-file-input').click()">
+                    <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" hidden onchange="handlePdfFileSelect(event)" />
+                    <i class="fa-solid fa-file-pdf drop-icon"></i>
+                    <p id="pdf-drop-text">اضغط هنا لفتح مدير الملفات واختيار PDF من هاتفك أو جهازك</p>
+                    <small id="pdf-file-meta" class="text-cyan"></small>
+                    <div class="mobile-pick-row">
+                      <button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation(); document.getElementById('pdf-file-input').click();">
+                        <i class="fa-solid fa-folder-open"></i> فتح مدير الملفات (PDF)
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- منطقة رفع صورة غلاف اختيارية -->
+                <div class="form-group">
+                  <label>صورة غلاف للملف (اختياري)</label>
+                  <div class="file-drop-zone cover-drop-zone" onclick="document.getElementById('cover-file-input').click()">
+                    <input type="file" id="cover-file-input" accept="image/*" hidden onchange="handleCoverFileSelect(event)" />
+                    <i class="fa-solid fa-image drop-icon"></i>
+                    <p id="cover-drop-text">اضغط لإضافة صورة غلاف مميزة للملف (اختياري)</p>
+                    <small id="cover-file-meta" class="text-cyan"></small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- خيار تمييز الملف كمهم -->
+              <div class="form-group checkbox-group">
+                <label class="custom-checkbox">
+                  <input type="checkbox" id="file-featured" />
+                  <span class="checkmark"></span>
+                  <span>وضع علامة <strong>"ملف مميز / هام للطلاب"</strong> (يظهر في قسم الملفات المميزة بالرئيسية)</span>
+                </label>
+              </div>
+
+              <!-- شريط تقدم الرفع -->
+              <div id="upload-progress-wrapper" class="upload-progress-wrapper hidden">
+                <div class="progress-info">
+                  <span id="upload-progress-status">جاري رفع الملف وحفظ البيانات...</span>
+                  <span id="upload-progress-percent">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                  <div id="upload-progress-fill" class="progress-bar-fill"></div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-block" id="submit-file-btn">
+                <i class="fa-solid fa-cloud-arrow-up"></i> رفع وحفظ الملف في المنصة
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- تبويب 2: إدارة جميع الملفات المرفوعة -->
+        <div id="tab-manage-files" class="admin-tab-content">
+          <div class="glass-card">
+            <div class="card-header-flex">
+              <div>
+                <h3><i class="fa-solid fa-table-list"></i> سجل الملفات المرفوعة</h3>
+                <p class="text-muted">يمكنك تعديل البيانات، استبدال ملف PDF، تمييزه، أو حذفه نهائيًا</p>
+              </div>
+              <div class="admin-table-actions">
+                <input type="text" id="admin-search-files" placeholder="ابحث في الملفات..." oninput="renderAdminFilesTable()" />
+                <button class="btn btn-danger btn-sm" onclick="clearDemoFiles()" title="حذف البيانات التجريبية فقط">
+                  <i class="fa-solid fa-broom"></i> حذف البيانات التجريبية
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>الملف</th>
+                    <th>الصف والمادة</th>
+                    <th>القسم</th>
+                    <th>الحجم</th>
+                    <th>التحميلات</th>
+                    <th>مميز</th>
+                    <th>الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-files-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب 3: إدارة المواد الدراسية والأقسام -->
+        <div id="tab-subjects" class="admin-tab-content">
+          <div class="admin-grid-2">
+            <div class="glass-card">
+              <h3><i class="fa-solid fa-plus-circle"></i> إضافة مادة دراسية جديدة</h3>
+              <form id="add-subject-form" onsubmit="handleAddSubject(event)">
+                <div class="form-group">
+                  <label>اسم المادة الدراسية *</label>
+                  <input type="text" id="new-subject-name" required placeholder="مثال: الهندسة النووية وتطبيقاتها" />
+                </div>
+                <div class="form-group">
+                  <label>أيقونة المادة</label>
+                  <select id="new-subject-icon">
+                    <option value="fa-atom">ذرة / طاقة نووية (fa-atom)</option>
+                    <option value="fa-radiation">إشعاع نووي (fa-radiation)</option>
+                    <option value="fa-square-root-variable">رياضيات (fa-square-root-variable)</option>
+                    <option value="fa-flask-vial">كيمياء (fa-flask-vial)</option>
+                    <option value="fa-bolt">فيزياء وكهرباء (fa-bolt)</option>
+                    <option value="fa-language">لغات (fa-language)</option>
+                    <option value="fa-microchip">تحول رقمي وإلكترونيات (fa-microchip)</option>
+                    <option value="fa-gears">مواد عملية وميكانيكا (fa-gears)</option>
+                    <option value="fa-book">مادة عامة (fa-book)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>وصف مختصر للمادة</label>
+                  <input type="text" id="new-subject-desc" placeholder="مثال: مقرر تخصصي لطلاب قسم المفاعلات" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                  <i class="fa-solid fa-plus"></i> إضافة المادة إلى المنصة
+                </button>
+              </form>
+            </div>
+
+            <div class="glass-card">
+              <h3><i class="fa-solid fa-layer-group"></i> المواد الدراسية المتاحة حاليًا</h3>
+              <div id="admin-subjects-list" class="admin-items-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب 4: إدارة الإعلانات والتنبيهات ورسائل الطلاب -->
+        <div id="tab-announcements" class="admin-tab-content">
+          <div class="admin-grid-2">
+            <div class="glass-card">
+              <h3><i class="fa-solid fa-bullhorn"></i> نشر إعلان أو تنبيه للطلاب</h3>
+              <p class="text-muted">يظهر الإعلان في الشريط المتحرك أعلى جميع صفحات الموقع</p>
+              <form id="add-announcement-form" onsubmit="handleAddAnnouncement(event)">
+                <div class="form-group">
+                  <label>نص الإعلان أو التنبيه *</label>
+                  <textarea id="announcement-text" rows="3" required placeholder="مثال: تم رفع مذكرات المراجعة النهائية لمادة الفيزياء واللغة الروسية للصف الثالث..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                  <i class="fa-solid fa-paper-plane"></i> نشر التنبيه للطلاب
+                </button>
+              </form>
+
+              <h4 class="mt-4">التنبيهات النشطة حاليًا:</h4>
+              <div id="admin-announcements-list" class="admin-items-list"></div>
+            </div>
+
+            <div class="glass-card">
+              <h3><i class="fa-solid fa-inbox"></i> رسائل واقتراحات الطلاب</h3>
+              <div id="admin-messages-list" class="admin-items-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب 5: بوابة QR Code والمشاركة -->
+        <div id="tab-qrcode" class="admin-tab-content">
+          <div class="glass-card qr-station-card">
+            <div class="qr-info-side">
+              <div class="nuclear-pill">
+                <i class="fa-solid fa-qrcode"></i>
+                <span>مشاركة سريعة لطلاب المدرسة</span>
+              </div>
+              <h3>مولد QR Code الرسمي للمنصة</h3>
+              <p>
+                بمجرد نشر الموقع على الإنترنت، يتم ربط رمز الـ QR تلقائيًا بالرابط الحقيقي للموقع. أي طالب يمسح الكود بكاميرا هاتفه سيفتح المنصة مباشرة ويتصفح ويحمل الملفات دون الحاجة لأي حساب.
+              </p>
+
+              <div id="qr-localhost-warning" class="alert-box alert-warning hidden">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div>
+                  <strong>تنبيه هام:</strong> أنت تفتح الموقع حاليًا من رابط محلي على جهازك. لإنشاء QR Code يعمل على هواتف جميع الطلاب، يرجى وضع الرابط الحقيقي للموقع بعد نشره على الإنترنت في الحقل أدناه:
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="qr-url-input"><i class="fa-solid fa-link"></i> الرابط الدائم للمنصة على الإنترنت:</label>
+                <div class="input-with-btn">
+                  <input type="url" id="qr-url-input" placeholder="https://eldabaa-hub.netlify.app" />
+                  <button type="button" class="btn btn-primary" onclick="generatePlatformQR()">
+                    تحديث الكود
+                  </button>
+                </div>
+              </div>
+
+              <div class="qr-actions-grid">
+                <button type="button" class="btn btn-primary" onclick="downloadQRCodeAsPNG()">
+                  <i class="fa-solid fa-download"></i> تحميل بصيغة PNG
+                </button>
+                <button type="button" class="btn btn-outline" onclick="printQRCodePoster()">
+                  <i class="fa-solid fa-print"></i> طباعة ملصق للمدرسة
+                </button>
+                <button type="button" class="btn btn-outline" onclick="sharePlatformLink()">
+                  <i class="fa-solid fa-share-nodes"></i> مشاركة الرابط
+                </button>
+              </div>
+            </div>
+
+            <div class="qr-preview-side">
+              <div class="qr-poster-card" id="qr-printable-area">
+                <div class="qr-poster-header">
+                  <strong>EL DABAA STUDENTS HUB</strong>
+                  <span>منصة طلاب مدرسة الضبعة النووية</span>
+                </div>
+                <div id="qrcode-canvas-box" class="qrcode-canvas-box"></div>
+                <div class="qr-poster-footer">
+                  <p>امسح الرمز بكاميرا هاتفك للوصول الفوري لجميع الكتب والمذكرات</p>
+                  <small id="qr-displayed-url"></small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 6. صفحة 404 الاحترافية ==================== -->
+    <section id="view-404" class="view-section">
+      <div class="container section-block center-404">
+        <div style="width: 100%; max-width: 500px;">
+          <div class="back-nav-bar">
+            <button type="button" class="back-btn" onclick="goBackView()">
+              <i class="fa-solid fa-arrow-right"></i>
+              <span>رجوع</span>
+            </button>
+            <span class="breadcrumb-current">صفحة غير موجودة</span>
+          </div>
+
+          <div class="glass-card card-404">
+            <div class="icon-404"><i class="fa-solid fa-radiation"></i></div>
+            <h1>404</h1>
+            <h2>خارج نطاق المفاعل النووي!</h2>
+            <p>الصفحة أو المسار الذي تبحث عنه غير موجود أو تم نقله إلى قسم آخر.</p>
+            <button class="btn btn-primary" onclick="switchView('home')">
+              <i class="fa-solid fa-house"></i> العودة إلى الصفحة الرئيسية
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== أيقونة WhatsApp الثابتة للتواصل ==================== -->
+  <a
+    id="whatsapp-floating-btn"
+    class="whatsapp-float-btn"
+    href="https://wa.me/201284328461?text=%D9%85%D8%B1%D8%AD%D8%A8%D9%8B%D8%A7%20%D8%A8%D9%83%D9%85%20%D9%81%D9%8A%20EL%20DABAA%20STUDENTS%20HUB%20%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%85%D9%84%D9%81%D8%A7%D8%AA%20%D9%88%D9%85%D9%86%D8%B5%D8%A9%20%D8%B7%D9%84%D8%A7%D8%A8%20%D9%85%D8%AF%D8%B1%D8%B3%D8%A9%20%D8%A7%D9%84%D8%B6%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D9%86%D9%88%D9%88%D9%8A%D8%A9."
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="تواصل عبر واتساب مع إدارة المنصة"
+    title="تواصل عبر واتساب (01284328461)"
+  >
+    <i class="fa-brands fa-whatsapp"></i>
+    <span class="whatsapp-tooltip">تواصل واتساب</span>
+  </a>
+
+  <!-- ==================== نافذة معاينة ملفات PDF داخل الموقع (PDF PREVIEW MODAL) ==================== -->
+  <div id="pdf-preview-modal" class="modal-overlay hidden">
+    <div class="modal-container pdf-modal-container">
+      <div class="modal-header">
+        <div class="pdf-modal-title-group">
+          <i class="fa-solid fa-file-pdf text-cyan"></i>
+          <div>
+            <h3 id="preview-modal-title">معاينة الملف</h3>
+            <small id="preview-modal-meta" class="text-muted"></small>
+          </div>
+        </div>
+        <div class="modal-header-actions">
+          <button id="preview-modal-download-btn" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-download"></i> تحميل PDF
+          </button>
+          <button class="modal-close-btn" onclick="closePdfPreviewModal()" aria-label="إغلاق">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="pdf-viewer-body" id="pdf-viewer-body">
+        <!-- يتم إدراج iframe المعاينة هنا -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة إعدادات ربط قاعدة بيانات Supabase (CLOUD CONFIG MODAL) ==================== -->
+  <div id="cloud-config-modal" class="modal-overlay hidden">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-database text-cyan"></i> إعدادات قاعدة البيانات والتخزين السحابي (Supabase)</h3>
+        <button class="modal-close-btn" onclick="closeCloudConfigModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted">
+          لتفعيل التخزين السحابي الحقيقي بحيث تظهر الملفات لجميع الطلاب على الإنترنت، أدخل رابط مشروعك (`Project URL`) ومفتاح (`Anon Public Key`) من حسابك في <strong>Supabase</strong>:
+        </p>
+        <form id="cloud-config-form" onsubmit="saveCloudConfig(event)">
+          <div class="form-group">
+            <label>Supabase Project URL</label>
+            <input type="url" id="config-supabase-url" placeholder="https://xxxxxxxxxxxx.supabase.co" />
+          </div>
+          <div class="form-group">
+            <label>Supabase Anon Public Key</label>
+            <input type="text" id="config-supabase-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." />
+          </div>
+          <div class="alert-box alert-info">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>مفتاح <code>Anon Key</code> آمن للاستخدام مع سياسات الحماية <code>Row Level Security (RLS)</code>، ولا يتم حفظ أي كلمة مرور للمسؤول في الكود.</span>
+          </div>
+          <div class="modal-footer-btns">
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-plug-circle-check"></i> حفظ والاتصال بالسحابة
+            </button>
+            <button type="button" class="btn btn-outline" onclick="disconnectCloudConfig()">
+              العودة للوضع المحلي (IndexedDB)
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- حاوية الإشعارات الفورية (Toast Notifications) -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- تذييل الموقع (Footer) -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand-title">EL DABAA STUDENTS HUB</div>
+        <p>المنصة التعليمية الرقمية لطلاب المدرسة الفنية المتقدمة لتكنولوجيا الطاقة النووية بالضبعة.</p>
+      </div>
+      <div class="footer-links">
+        <h4>وصول سريع</h4>
+        <ul>
+          <li><a href="#" onclick="switchView('home'); return false;">الصفحة الرئيسية</a></li>
+          <li><a href="#" onclick="switchView('library'); return false;">مكتبة الملفات</a></li>
+          <li><a href="#" onclick="switchView('about'); return false;">عن المنصة والتواصل</a></li>
+          <li><a href="#" onclick="handleAdminNavClick(); return false;">لوحة تحكم المسؤول</a></li>
+        </ul>
+      </div>
+      <div class="footer-grades">
+        <h4>الصفوف الدراسية</h4>
+        <div class="footer-pills">
+          <span onclick="openGradeFromHome('الصف الأول')">الصف الأول</span>
+          <span onclick="openGradeFromHome('الصف الثاني')">الصف الثاني</span>
+          <span onclick="openGradeFromHome('الصف الثالث')">الصف الثالث</span>
+          <span onclick="openGradeFromHome('الصف الرابع')">الصف الرابع</span>
+          <span onclick="openGradeFromHome('الصف الخامس')">الصف الخامس</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>جميع الحقوق محفوظة &copy; <span id="footer-year"></span> EL DABAA STUDENTS HUB - مدرسة الضبعة النووية</p>
+    </div>
+  </footer>
+
+  <!-- ملف الجافاسكريبت الرئيسي -->
+  <script src="script.js"></script>
+</body>
+</html>
